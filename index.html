@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard quản trị website - Google Search Console & Google Analytics. Theo dõi traffic, SEO, real-time monitoring.">
+  <title>Web Dashboard - GSC & GA Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Đang tải Dashboard...</div>
+  </div>
+  <div class="mobile-overlay"></div>
+
+  <div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">📊</div>
+        <span class="sidebar-title">Web Dashboard</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Menu chính</div>
+          <div class="nav-item active" data-section="overview"><span class="nav-icon">🏠</span><span class="nav-label">Tổng Quan</span></div>
+          <div class="nav-item" data-section="realtime"><span class="nav-icon">🔴</span><span class="nav-label">Real-time</span><span class="nav-badge">LIVE</span></div>
+          <div class="nav-item" data-section="alerts"><span class="nav-icon">🔔</span><span class="nav-label">Cảnh Báo</span><span class="nav-badge" id="alert-count">3</span></div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Dữ liệu</div>
+          <div class="nav-item" data-section="gsc"><span class="nav-icon">🔍</span><span class="nav-label">Search Console</span></div>
+          <div class="nav-item" data-section="analytics"><span class="nav-icon">📈</span><span class="nav-label">Analytics</span></div>
+          <div class="nav-item" data-section="conversions"><span class="nav-icon">🎯</span><span class="nav-label">Chuyển Đổi</span></div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">SEO</div>
+          <div class="nav-item" data-section="vitals"><span class="nav-icon">⚡</span><span class="nav-label">Core Web Vitals</span></div>
+          <div class="nav-item" data-section="keywords"><span class="nav-icon">📌</span><span class="nav-label">Keyword Tracking</span></div>
+          <div class="nav-item" data-section="coverage"><span class="nav-icon">📄</span><span class="nav-label">Trang Indexed</span></div>
+          <div class="nav-item" data-section="seo-health"><span class="nav-icon">🏥</span><span class="nav-label">SEO Health</span></div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Hệ thống</div>
+          <div class="nav-item" data-section="settings"><span class="nav-icon">⚙️</span><span class="nav-label">Cài Đặt</span></div>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="connection-status demo"><span class="status-dot"></span> Chế độ Demo</div>
+        <button class="sidebar-toggle" style="margin-top:10px;"><span>◀</span><span class="sidebar-footer-text">Thu gọn</span></button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" style="display:none">☰</button>
+          <div>
+            <h1 id="header-title" class="header-title">Tổng Quan</h1>
+            <p class="header-subtitle">Dữ liệu website của bạn</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <select class="site-selector" id="site-selector">
+            <option value="site1">🌐 example.com</option>
+            <option value="site2">📝 blog.example.com</option>
+            <option value="site3">🛍️ shop.example.com</option>
+          </select>
+          <div class="date-range-picker">
+            <button class="date-btn" data-range="7d">7 ngày</button>
+            <button class="date-btn active" data-range="28d">28 ngày</button>
+            <button class="date-btn" data-range="3m">3 tháng</button>
+          </div>
+          <button class="theme-toggle" id="theme-toggle" title="Chuyển đổi giao diện">🌙</button>
+          <button class="refresh-btn" id="refresh-btn"><span class="refresh-icon">🔄</span> Refresh</button>
+          <button class="export-btn" id="pdf-export-btn" onclick="window.print()">📄 PDF</button>
+          <button class="auth-btn" id="auth-btn">🔗 Kết nối Google</button>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- OVERVIEW -->
+        <div class="section active" id="section-overview">
+          <div class="realtime-banner">
+            <div class="realtime-left"><div class="realtime-dot"></div><div class="realtime-info"><h3>Real-time Visitors</h3><p>Đang truy cập ngay bây giờ</p></div></div>
+            <div class="realtime-count"><div class="realtime-number" id="realtime-active-users">0</div><div class="realtime-label">Active Users</div></div>
+            <div class="realtime-right">
+              <div class="realtime-stat"><div class="realtime-stat-value" id="realtime-pageviews">0</div><div class="realtime-stat-label">Views/min</div></div>
+              <div class="realtime-stat"><div class="realtime-stat-value" id="realtime-events">0</div><div class="realtime-stat-label">Events/min</div></div>
+            </div>
+            <div class="realtime-refresh-info">🕐 <span id="realtime-last-update">--:--:--</span></div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card primary"><div class="kpi-header"><span class="kpi-title">Clicks</span><div class="kpi-icon">👆</div></div><div class="kpi-value">0</div><span class="kpi-change up">↑ +0%</span></div>
+            <div class="kpi-card accent"><div class="kpi-header"><span class="kpi-title">Impressions</span><div class="kpi-icon">👁️</div></div><div class="kpi-value">0</div><span class="kpi-change up">↑ +0%</span></div>
+            <div class="kpi-card success"><div class="kpi-header"><span class="kpi-title">CTR</span><div class="kpi-icon">📊</div></div><div class="kpi-value">0%</div><span class="kpi-change up">↑ +0%</span></div>
+            <div class="kpi-card warning"><div class="kpi-header"><span class="kpi-title">Avg Position</span><div class="kpi-icon">📍</div></div><div class="kpi-value">0</div><span class="kpi-change up">↑ -0</span></div>
+            <div class="kpi-card info"><div class="kpi-header"><span class="kpi-title">Users</span><div class="kpi-icon">👥</div></div><div class="kpi-value">0</div><span class="kpi-change up">↑ +0%</span></div>
+            <div class="kpi-card danger"><div class="kpi-header"><span class="kpi-title">Sessions</span><div class="kpi-icon">🔗</div></div><div class="kpi-value">0</div><span class="kpi-change up">↑ +0%</span></div>
+            <div class="kpi-card primary"><div class="kpi-header"><span class="kpi-title">Bounce Rate</span><div class="kpi-icon">↩️</div></div><div class="kpi-value">0%</div><span class="kpi-change up">↓ -0%</span></div>
+            <div class="kpi-card accent"><div class="kpi-header"><span class="kpi-title">Avg Duration</span><div class="kpi-icon">⏱️</div></div><div class="kpi-value">0:00</div><span class="kpi-change up">↑ +0s</span></div>
+          </div>
+          <div class="charts-grid">
+            <div class="chart-card full-width"><div class="chart-header"><div><div class="chart-title">Search Console Traffic</div><div class="chart-subtitle">Clicks & Impressions theo thời gian</div></div></div><div class="chart-body"><canvas id="overview-traffic-chart"></canvas></div></div>
+            <div class="chart-card full-width"><div class="chart-header"><div><div class="chart-title">Analytics Traffic</div><div class="chart-subtitle">Users & Sessions theo thời gian</div></div></div><div class="chart-body"><canvas id="overview-ga-chart"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Thiết bị</div><div class="chart-subtitle">Phân bổ theo loại thiết bị</div></div></div><div class="chart-body small"><canvas id="overview-device-chart"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Nguồn Traffic</div><div class="chart-subtitle">Kênh truy cập chính</div></div></div><div class="chart-body small"><canvas id="overview-sources-chart"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- REALTIME -->
+        <div class="section" id="section-realtime">
+          <div class="realtime-banner" style="margin-bottom:24px;">
+            <div class="realtime-left"><div class="realtime-dot"></div><div class="realtime-info"><h3>🔴 Live Monitoring</h3><p>Dữ liệu cập nhật tự động</p></div></div>
+            <div class="realtime-count"><div class="realtime-number" id="realtime-active-users-2">0</div><div class="realtime-label">Active Users Now</div></div>
+            <div class="realtime-right">
+              <div class="realtime-stat"><div class="realtime-stat-value" id="realtime-pageviews-2">0</div><div class="realtime-stat-label">Pageviews/min</div></div>
+              <div class="realtime-stat"><div class="realtime-stat-value" id="realtime-events-2">0</div><div class="realtime-stat-label">Events/min</div></div>
+            </div>
+            <div class="realtime-refresh-info">🕐 <span id="realtime-last-update-2">--:--:--</span> | Auto: <span id="refresh-interval-display">30s</span></div>
+          </div>
+          <div class="charts-grid">
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Active Users Timeline</div><div class="chart-subtitle">Số người dùng theo thời gian thực</div></div></div><div class="chart-body small"><canvas id="realtime-mini-chart"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">📄 Active Pages</div><div class="chart-subtitle">Trang đang được xem ngay bây giờ</div></div></div><div class="chart-body small" style="overflow-y:auto;"><ul class="active-pages-list" id="realtime-active-pages"><li class="active-page-item"><span class="active-page-path">Đang tải...</span><span class="active-page-users">-</span></li></ul></div></div>
+          </div>
+          <div class="charts-grid" style="margin-top:16px;">
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">🔍 Từ Khoá Đang Truy Cập</div><div class="chart-subtitle">Từ khoá tìm kiếm real-time</div></div></div><div class="chart-body small" style="overflow-y:auto;"><ul class="active-pages-list" id="realtime-active-keywords"><li class="active-page-item"><span class="active-page-path">Đang tải...</span><span class="active-page-users">-</span></li></ul></div></div>
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">🌍 Vị Trí Truy Cập</div><div class="chart-subtitle">Quốc gia đang truy cập real-time</div></div></div><div class="chart-body small" style="overflow-y:auto;"><ul class="active-pages-list" id="realtime-active-locations"><li class="active-page-item"><span class="active-page-path">Đang tải...</span><span class="active-page-users">-</span></li></ul></div></div>
+          </div>
+        </div>
+
+        <!-- ALERTS -->
+        <div class="section" id="section-alerts">
+          <div id="alerts-container" class="table-card">
+            <div class="table-header"><span class="table-title">🔔 Cảnh Báo Thông Minh</span></div>
+            <ul class="alerts-list" id="alerts-list"></ul>
+          </div>
+        </div>
+
+        <!-- GSC -->
+        <div class="section" id="section-gsc">
+          <div class="charts-grid single"><div class="chart-card full-width"><div class="chart-header"><div><div class="chart-title">Search Performance</div><div class="chart-subtitle">Clicks & Impressions trend</div></div></div><div class="chart-body"><canvas id="gsc-traffic-chart"></canvas></div></div></div>
+          <div class="table-card"><div class="table-header"><span class="table-title">🔍 Top Queries</span><div class="table-actions"><button class="export-btn" data-export="gsc-queries">📥 Export CSV</button></div></div><div style="overflow-x:auto;"><table class="data-table" id="gsc-queries-table"><thead><tr><th>#</th><th>Query</th><th class="number">Clicks</th><th class="number">Impressions</th><th class="number">CTR</th><th class="number">Position</th></tr></thead><tbody></tbody></table></div></div>
+          <div class="table-card"><div class="table-header"><span class="table-title">📄 Top Pages</span><div class="table-actions"><button class="export-btn" data-export="gsc-pages">📥 Export CSV</button></div></div><div style="overflow-x:auto;"><table class="data-table" id="gsc-pages-table"><thead><tr><th>#</th><th>Page</th><th class="number">Clicks</th><th class="number">Impressions</th><th class="number">CTR</th><th class="number">Position</th></tr></thead><tbody></tbody></table></div></div>
+          <div class="charts-grid">
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Thiết bị (GSC)</div><div class="chart-subtitle">Desktop / Mobile / Tablet</div></div></div><div class="chart-body small"><canvas id="gsc-device-chart"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Top Countries</div><div class="chart-subtitle">Clicks theo quốc gia</div></div></div><div class="chart-body small"><canvas id="gsc-country-chart"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div class="section" id="section-analytics">
+          <div class="charts-grid single"><div class="chart-card full-width"><div class="chart-header"><div><div class="chart-title">Users & Sessions</div><div class="chart-subtitle">Lượng truy cập theo thời gian</div></div></div><div class="chart-body"><canvas id="ga-traffic-chart"></canvas></div></div></div>
+          <div class="table-card"><div class="table-header"><span class="table-title">📄 Top Pages</span><div class="table-actions"><button class="export-btn" data-export="ga-pages">📥 Export CSV</button></div></div><div style="overflow-x:auto;"><table class="data-table" id="ga-pages-table"><thead><tr><th>#</th><th>Page</th><th class="number">Pageviews</th><th class="number">Avg Time</th><th class="number">Bounce Rate</th></tr></thead><tbody></tbody></table></div></div>
+          <div class="charts-grid">
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Nguồn Traffic</div><div class="chart-subtitle">Kênh truy cập sessions</div></div></div><div class="chart-body small"><canvas id="ga-sources-chart"></canvas></div></div>
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Thiết bị (GA)</div><div class="chart-subtitle">Sessions theo thiết bị</div></div></div><div class="chart-body small"><canvas id="ga-device-chart"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- CONVERSIONS -->
+        <div class="section" id="section-conversions">
+          <!-- Date Range Picker Bar -->
+          <div class="conv-date-bar">
+            <div class="conv-date-presets">
+              <button class="conv-date-btn" data-days="7">7 ngày</button>
+              <button class="conv-date-btn active" data-days="28">28 ngày</button>
+              <button class="conv-date-btn" data-days="90">3 tháng</button>
+              <button class="conv-date-btn" data-days="180">6 tháng</button>
+            </div>
+            <div class="conv-date-custom">
+              <span class="conv-date-label">📅 Tuỳ chọn:</span>
+              <input type="date" id="conv-date-start" class="conv-date-input">
+              <span class="conv-date-separator">→</span>
+              <input type="date" id="conv-date-end" class="conv-date-input">
+              <button class="conv-date-apply" id="conv-date-apply">Áp dụng</button>
+            </div>
+            <div class="conv-date-display" id="conv-date-display">21/02/2026 — 20/03/2026</div>
+          </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+            <div class="kpi-card success"><div class="kpi-header"><span class="kpi-title">Tổng Chuyển Đổi</span><div class="kpi-icon">🎯</div></div><div class="kpi-value" id="conv-total">0</div><span class="kpi-change up">↑ +15%</span></div>
+            <div class="kpi-card primary"><div class="kpi-header"><span class="kpi-title">Conversion Rate</span><div class="kpi-icon">📊</div></div><div class="kpi-value" id="conv-rate">0%</div><span class="kpi-change up">↑ +0.5%</span></div>
+            <div class="kpi-card warning"><div class="kpi-header"><span class="kpi-title">Tổng Giá Trị</span><div class="kpi-icon">💰</div></div><div class="kpi-value" id="conv-value">0đ</div><span class="kpi-change up">↑ +22%</span></div>
+          </div>
+          <div class="conversion-grid" id="conversion-goals"></div>
+          <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Chuyển đổi theo thời gian</div><div class="chart-subtitle" id="conv-chart-subtitle">Số chuyển đổi mỗi ngày</div></div></div><div class="chart-body"><canvas id="conversions-chart"></canvas></div></div>
+
+        </div>
+
+        <!-- CORE WEB VITALS -->
+        <div class="section" id="section-vitals">
+          <div class="vitals-grid" id="vitals-grid"></div>
+          <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Web Vitals History</div><div class="chart-subtitle">Xu hướng LCP, FID, CLS trong 28 ngày</div></div></div><div class="chart-body"><canvas id="vitals-history-chart"></canvas></div></div>
+        </div>
+
+        <!-- KEYWORD TRACKING -->
+        <div class="section" id="section-keywords">
+          <div class="table-card">
+            <div class="table-header"><span class="table-title">📌 Theo Dõi Từ Khóa</span></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="keywords-table">
+                <thead><tr><th>#</th><th>Từ khoá</th><th class="number">Vị trí hiện tại</th><th class="number">Thay đổi</th><th class="number">Volume</th><th>URL</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="chart-card" style="margin-top:16px;"><div class="chart-header"><div><div class="chart-title">Vị trí từ khoá theo thời gian</div><div class="chart-subtitle">Top 4 từ khoá được theo dõi</div></div></div><div class="chart-body"><canvas id="keyword-history-chart"></canvas></div></div>
+        </div>
+
+        <!-- COVERAGE / INDEXED PAGES -->
+        <div class="section" id="section-coverage">
+          <div class="coverage-stats" id="coverage-stats"></div>
+          <div class="charts-grid">
+            <div class="chart-card"><div class="chart-header"><div><div class="chart-title">Tình trạng Index</div><div class="chart-subtitle">Indexed vs Excluded</div></div></div><div class="chart-body small"><canvas id="coverage-chart"></canvas></div></div>
+            <div class="table-card" style="margin-bottom:0;">
+              <div class="table-header"><span class="table-title">Lý do bị loại trừ</span></div>
+              <div id="coverage-excluded-list"></div>
+            </div>
+          </div>
+          <div class="table-card" style="margin-top:16px;">
+            <div class="table-header"><span class="table-title">📋 Sitemaps</span></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="sitemaps-table">
+                <thead><tr><th>URL</th><th class="number">Submitted</th><th class="number">Indexed</th><th>Last Read</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEO HEALTH -->
+        <div class="section" id="section-seo-health">
+          <div class="seo-score-card" id="seo-score-card"></div>
+          <div class="table-card">
+            <div class="table-header"><span class="table-title">⚠️ Issues cần sửa</span></div>
+            <div id="seo-issues-list"></div>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="section" id="section-settings">
+          <div class="settings-card">
+            <div class="settings-title">🔗 Kết nối Google API</div>
+            <div class="setting-row"><div class="setting-info"><h4>Google OAuth Client ID</h4><p>Nhập Client ID từ Google Cloud Console</p></div><div class="setting-control"><input type="text" id="setting-client-id" placeholder="xxxxxxx.apps.googleusercontent.com" style="width:360px;"></div></div>
+            <div class="setting-row"><div class="setting-info"><h4>Trạng thái</h4><p>Trạng thái kết nối hiện tại</p></div><div class="setting-control"><div class="connection-status demo"><span class="status-dot"></span> Chế độ Demo</div></div></div>
+          </div>
+          <div class="settings-card">
+            <div class="settings-title">⚡ Real-time & Giao diện</div>
+            <div class="setting-row"><div class="setting-info"><h4>Tần suất cập nhật</h4><p>Khoảng thời gian cập nhật real-time</p></div><div class="setting-control"><select id="setting-refresh-interval"><option value="15000">15 giây</option><option value="30000" selected>30 giây</option><option value="60000">60 giây</option></select></div></div>
+            <div class="setting-row"><div class="setting-info"><h4>Giao diện</h4><p>Chuyển đổi Light / Dark mode</p></div><div class="setting-control"><select id="setting-theme"><option value="dark">🌙 Dark Mode</option><option value="light">☀️ Light Mode</option></select></div></div>
+          </div>
+
+          <!-- DETAILED GUIDE -->
+          <div class="settings-card">
+            <div class="settings-title">📖 Hướng dẫn chi tiết: Kết nối Google Search Console & Analytics</div>
+            <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:0;">
+              <div class="setting-info" style="max-width:100%;">
+
+                <div style="margin-top:16px;padding:14px 18px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);border-radius:10px;margin-bottom:20px;">
+                  <p style="color:var(--info);font-size:13px;font-weight:600;margin-bottom:4px;">ℹ️ Yêu cầu trước khi bắt đầu</p>
+                  <p style="color:var(--text-secondary);font-size:12px;line-height:1.8;">
+                    • Tài khoản Google có quyền truy cập <strong>Google Search Console</strong> và <strong>Google Analytics 4</strong><br>
+                    • Website đã được verify trên Search Console và có GA4 property<br>
+                    • Dashboard phải chạy trên <strong>HTTPS</strong> (yêu cầu bắt buộc của Google OAuth)
+                  </p>
+                </div>
+
+                <h4 style="color:var(--primary-light);margin-bottom:12px;font-size:15px;">Bước 1: Tạo Google Cloud Project</h4>
+                <ol style="color:var(--text-secondary);line-height:2.2;padding-left:22px;margin-bottom:20px;font-size:13px;">
+                  <li>Truy cập <a href="https://console.cloud.google.com/" target="_blank" style="font-weight:600;">console.cloud.google.com</a></li>
+                  <li>Nhấn vào <strong>Select a project</strong> (góc trên bên trái) → <strong>New Project</strong></li>
+                  <li>Đặt tên project (VD: <code style="background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:4px;font-size:12px;">Web Dashboard</code>) → nhấn <strong>Create</strong></li>
+                  <li>Đợi project được tạo xong, chọn project đó làm active</li>
+                </ol>
+
+                <h4 style="color:var(--primary-light);margin-bottom:12px;font-size:15px;">Bước 2: Bật các API cần thiết</h4>
+                <ol style="color:var(--text-secondary);line-height:2.2;padding-left:22px;margin-bottom:20px;font-size:13px;">
+                  <li>Vào menu <strong>APIs & Services</strong> → <strong>Library</strong></li>
+                  <li>Tìm kiếm và bật từng API sau:
+                    <ul style="list-style:none;padding-left:10px;margin-top:6px;">
+                      <li>✅ <strong>Google Search Console API</strong> — nhấn <strong>Enable</strong></li>
+                      <li>✅ <strong>Google Analytics Data API</strong> — nhấn <strong>Enable</strong></li>
+                      <li>✅ <strong>Google Analytics Admin API</strong> — nhấn <strong>Enable</strong></li>
+                    </ul>
+                  </li>
+                </ol>
+
+                <h4 style="color:var(--primary-light);margin-bottom:12px;font-size:15px;">Bước 3: Cấu hình OAuth Consent Screen</h4>
+                <ol style="color:var(--text-secondary);line-height:2.2;padding-left:22px;margin-bottom:20px;font-size:13px;">
+                  <li>Vào <strong>APIs & Services</strong> → <strong>OAuth consent screen</strong></li>
+                  <li>Chọn <strong>External</strong> → nhấn <strong>Create</strong></li>
+                  <li>Điền thông tin:
+                    <ul style="list-style:none;padding-left:10px;margin-top:4px;">
+                      <li>📝 <strong>App name:</strong> Web Dashboard (hoặc tên tuỳ thích)</li>
+                      <li>📧 <strong>User support email:</strong> email của bạn</li>
+                      <li>📧 <strong>Developer contact:</strong> email của bạn</li>
+                    </ul>
+                  </li>
+                  <li>Ở bước <strong>Scopes</strong> → nhấn <strong>Add or Remove Scopes</strong> → thêm:
+                    <ul style="list-style:none;padding-left:10px;margin-top:4px;">
+                      <li><code style="background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:4px;font-size:11px;">https://www.googleapis.com/auth/webmasters.readonly</code></li>
+                      <li><code style="background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:4px;font-size:11px;">https://www.googleapis.com/auth/analytics.readonly</code></li>
+                    </ul>
+                  </li>
+                  <li>Ở bước <strong>Test users</strong> → thêm email Google của bạn và khách hàng</li>
+                  <li>Nhấn <strong>Save and Continue</strong> đến cuối → <strong>Back to Dashboard</strong></li>
+                </ol>
+
+                <h4 style="color:var(--primary-light);margin-bottom:12px;font-size:15px;">Bước 4: Tạo OAuth 2.0 Client ID</h4>
+                <ol style="color:var(--text-secondary);line-height:2.2;padding-left:22px;margin-bottom:20px;font-size:13px;">
+                  <li>Vào <strong>APIs & Services</strong> → <strong>Credentials</strong></li>
+                  <li>Nhấn <strong>+ Create Credentials</strong> → chọn <strong>OAuth client ID</strong></li>
+                  <li>Application type: chọn <strong>Web application</strong></li>
+                  <li>Đặt tên (VD: <code style="background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:4px;font-size:12px;">Dashboard Web Client</code>)</li>
+                  <li><strong>Authorized JavaScript origins</strong> — thêm URL dashboard:
+                    <ul style="list-style:none;padding-left:10px;margin-top:4px;">
+                      <li>🌐 <code style="background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:4px;font-size:12px;">https://dashboard.yourdomain.com</code></li>
+                      <li>🖥️ <code style="background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:4px;font-size:12px;">http://localhost:3000</code> (để test local)</li>
+                    </ul>
+                  </li>
+                  <li>Nhấn <strong>Create</strong> → Copy <strong>Client ID</strong> (dạng: <code style="font-size:11px;">xxxxx.apps.googleusercontent.com</code>)</li>
+                </ol>
+
+                <h4 style="color:var(--primary-light);margin-bottom:12px;font-size:15px;">Bước 5: Kết nối Dashboard</h4>
+                <ol style="color:var(--text-secondary);line-height:2.2;padding-left:22px;margin-bottom:16px;font-size:13px;">
+                  <li>Dán <strong>Client ID</strong> vào ô <strong>"Google OAuth Client ID"</strong> ở trên ☝️</li>
+                  <li>Nhấn nút <strong>"🔗 Kết nối Google"</strong> trên thanh header</li>
+                  <li>Đăng nhập tài khoản Google → nhấn <strong>Allow / Cho phép</strong></li>
+                  <li>Dashboard sẽ tự động tải dữ liệu thật từ GSC & GA4 🎉</li>
+                </ol>
+
+                <div style="padding:14px 18px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.15);border-radius:10px;margin-bottom:12px;">
+                  <p style="color:var(--warning);font-size:13px;font-weight:600;margin-bottom:4px;">⚠️ Lưu ý quan trọng</p>
+                  <p style="color:var(--text-secondary);font-size:12px;line-height:1.8;">
+                    • App mặc định ở chế độ <strong>Testing</strong> (giới hạn 100 test users). Để mở cho tất cả, cần <strong>Publish app</strong> và qua Google verification.<br>
+                    • Nếu gặp lỗi <strong>"redirect_uri_mismatch"</strong> → kiểm tra lại URL trong Authorized JavaScript origins.<br>
+                    • Client ID <strong>không phải</strong> thông tin bí mật — an toàn khi đặt trong frontend code.
+                  </p>
+                </div>
+
+                <div style="padding:14px 18px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.15);border-radius:10px;">
+                  <p style="color:var(--success);font-size:13px;font-weight:600;margin-bottom:4px;">💡 Mẹo cho Agency</p>
+                  <p style="color:var(--text-secondary);font-size:12px;line-height:1.8;">
+                    • Chỉ cần <strong>1 Client ID</strong> cho tất cả khách hàng — mỗi khách đăng nhập Google riêng sẽ thấy dữ liệu website của họ.<br>
+                    • Để chuyên nghiệp hơn, hãy thêm logo, tên agency vào OAuth Consent Screen.<br>
+                    • Hardcode Client ID vào code để khách không cần tự nhập.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/demo-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/gsc.js"></script>
+  <script src="js/ga.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
