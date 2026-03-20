@@ -21,6 +21,7 @@ const App = (() => {
     setupExport();
     setupSettings();
     setupConversionDateRange();
+    setupAdminMode();
 
     await loadData();
     Realtime.start();
@@ -544,6 +545,27 @@ const App = (() => {
         </div>
       `).join('');
     }
+  }
+  // ---- Admin Mode (hide Settings from clients) ----
+  function setupAdminMode() {
+    // Method 1: URL param ?admin=1
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === '1') {
+      showAdmin();
+    }
+
+    // Method 2: Secret shortcut Ctrl+Shift+A
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+        e.preventDefault();
+        showAdmin();
+      }
+    });
+  }
+
+  function showAdmin() {
+    const adminNav = document.getElementById('admin-nav');
+    if (adminNav) adminNav.style.display = '';
   }
 
   // ---- Public API ----
