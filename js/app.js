@@ -375,7 +375,8 @@ const App = (() => {
 
   // ---- Render Web Vitals ----
   function renderWebVitals() {
-    const data = DemoData.generateWebVitals();
+    const days = getDays();
+    const data = DemoData.generateWebVitals(days);
     const vitals = [data.lcp, data.fid, data.cls, data.fcp, data.inp, data.ttfb];
     const grid = document.getElementById('vitals-grid');
     if (!grid) return;
@@ -418,7 +419,8 @@ const App = (() => {
 
   // ---- Render Keywords ----
   function renderKeywords() {
-    const keywords = DemoData.generateKeywordTracking();
+    const days = getDays();
+    const keywords = DemoData.generateKeywordTracking(days);
     const tbody = document.querySelector('#keywords-table tbody');
     if (tbody) {
       tbody.innerHTML = keywords.map((k, i) => {
@@ -451,7 +453,8 @@ const App = (() => {
 
   // ---- Render Coverage ----
   function renderCoverage() {
-    const data = DemoData.generateCoverage();
+    const days = getDays();
+    const data = DemoData.generateCoverage(days);
     const stats = document.getElementById('coverage-stats');
     if (stats) {
       stats.innerHTML = `

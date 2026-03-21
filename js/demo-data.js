@@ -207,7 +207,7 @@ const DemoData = (() => {
   }
 
   // ---- Core Web Vitals ----
-  function generateWebVitals() {
+  function generateWebVitals(days = 28) {
     return {
       lcp: { value: (1.5 + Math.random() * 2.5).toFixed(1), unit: 's', good: 2.5, poor: 4.0, label: 'Largest Contentful Paint' },
       fid: { value: Math.round(50 + Math.random() * 200), unit: 'ms', good: 100, poor: 300, label: 'First Input Delay' },
@@ -215,7 +215,7 @@ const DemoData = (() => {
       fcp: { value: (0.8 + Math.random() * 2).toFixed(1), unit: 's', good: 1.8, poor: 3.0, label: 'First Contentful Paint' },
       inp: { value: Math.round(80 + Math.random() * 300), unit: 'ms', good: 200, poor: 500, label: 'Interaction to Next Paint' },
       ttfb: { value: Math.round(100 + Math.random() * 600), unit: 'ms', good: 200, poor: 600, label: 'Time to First Byte' },
-      history: generateDates(28).map((date, i) => ({
+      history: generateDates(days).map((date, i) => ({
         date,
         lcp: (2.0 + Math.random() * 1.5 - i * 0.02).toFixed(1),
         fid: Math.round(100 + Math.random() * 100 - i * 1.5),
@@ -245,8 +245,9 @@ const DemoData = (() => {
   }
 
   // ---- Indexed Pages / Coverage ----
-  function generateCoverage() {
-    const totalPages = rand(800, 2500);
+  function generateCoverage(days = 28) {
+    const scale = days / 28;
+    const totalPages = Math.round(rand(800, 2500) * (0.8 + scale * 0.2));
     const indexed = Math.round(totalPages * (0.7 + Math.random() * 0.25));
     const excluded = totalPages - indexed;
     return {
@@ -271,7 +272,7 @@ const DemoData = (() => {
   }
 
   // ---- Keyword Tracking ----
-  function generateKeywordTracking() {
+  function generateKeywordTracking(days = 28) {
     const keywords = [
       'web dashboard tutorial', 'google analytics dashboard', 'search console api',
       'seo monitoring tool', 'website analytics free', 'real-time website monitoring',
@@ -287,9 +288,9 @@ const DemoData = (() => {
         change: parseFloat(prevPos) - parseFloat(currentPos),
         volume: rand(500, 15000),
         url: ['/blog/web-dashboard-guide', '/tools/seo-analyzer', '/docs/api-reference', '/', '/features'][rand(0, 4)],
-        history: generateDates(28).map((date, i) => ({
+        history: generateDates(days).map((date, i) => ({
           date,
-          position: Math.max(1, parseFloat(currentPos) + (Math.random() - 0.5) * 4 + (28 - i) * 0.1),
+          position: Math.max(1, parseFloat(currentPos) + (Math.random() - 0.5) * 4 + (days - i) * 0.1),
         })),
       };
     });
