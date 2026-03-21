@@ -20,7 +20,6 @@ const App = (() => {
     setupSiteSelector();
     setupExport();
     setupSettings();
-    setupConversionDateRange();
     setupAdminMode();
 
     await loadData();
@@ -65,18 +64,73 @@ const App = (() => {
 
   // ---- Date Range ----
   function setupDateRange() {
+    // Preset buttons
     document.querySelectorAll('.date-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentDateRange = btn.dataset.range;
-        loadData();
+        updateGlobalDateDisplay();
+        loadData().then(renderAllFeatures);
       });
     });
+
+    // Custom date inputs - set defaults
+    const today = new Date();
+    const start28 = new Date(today);
+    start28.setDate(start28.getDate() - 28);
+    const startInput = document.getElementById('global-date-start');
+    const endInput = document.getElementById('global-date-end');
+    if (startInput) startInput.value = start28.toISOString().split('T')[0];
+    if (endInput) endInput.value = today.toISOString().split('T')[0];
+
+    // Apply custom range
+    const applyBtn = document.getElementById('global-date-apply');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => {
+        const s = document.getElementById('global-date-start').value;
+        const e = document.getElementById('global-date-end').value;
+        if (!s || !e) return;
+        const startDate = new Date(s);
+        const endDate = new Date(e);
+        if (startDate > endDate) { alert('Ngày bắt đầu phải trước ngày kết thúc'); return; }
+        const diffDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+        document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
+        currentDateRange = diffDays + 'custom';
+        customDays = diffDays;
+        updateGlobalDateDisplay();
+        loadData().then(renderAllFeatures);
+      });
+    }
+
+    updateGlobalDateDisplay();
   }
 
+  let customDays = null;
+
   function getDays() {
-    return currentDateRange === '7d' ? 7 : currentDateRange === '3m' ? 90 : 28;
+    if (customDays && currentDateRange.includes('custom')) return customDays;
+    return currentDateRange === '7d' ? 7 : currentDateRange === '3m' ? 90 : currentDateRange === '6m' ? 180 : 28;
+  }
+
+  function updateGlobalDateDisplay() {
+    const display = document.getElementById('global-date-display');
+    if (!display) return;
+    const days = getDays();
+    const fmt = (d) => `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}`;
+    const end = new Date();
+    const start = new Date();
+    start.setDate(start.getDate() - days);
+    display.textContent = `${fmt(start)} — ${fmt(end)}`;
+  }
+
+  function renderAllFeatures() {
+    renderAlerts();
+    renderConversions(getDays());
+    renderWebVitals();
+    renderKeywords();
+    renderCoverage();
+    renderSEOHealth();
   }
 
   // ---- Sidebar ----
@@ -293,66 +347,8 @@ const App = (() => {
   }
 
   // ---- Render Conversions ----
-  let convDays = 28;
-
-  function setupConversionDateRange() {
-    // Preset buttons
-    document.querySelectorAll('.conv-date-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.conv-date-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        convDays = parseInt(btn.dataset.days);
-        renderConversions(convDays);
-      });
-    });
-
-    // Custom date range
-    const today = new Date();
-    const start28 = new Date(today);
-    start28.setDate(start28.getDate() - 28);
-    const startInput = document.getElementById('conv-date-start');
-    const endInput = document.getElementById('conv-date-end');
-    if (startInput) startInput.value = start28.toISOString().split('T')[0];
-    if (endInput) endInput.value = today.toISOString().split('T')[0];
-
-    const applyBtn = document.getElementById('conv-date-apply');
-    if (applyBtn) {
-      applyBtn.addEventListener('click', () => {
-        const s = document.getElementById('conv-date-start').value;
-        const e = document.getElementById('conv-date-end').value;
-        if (!s || !e) return;
-        const startDate = new Date(s);
-        const endDate = new Date(e);
-        if (startDate > endDate) { alert('Ngày bắt đầu phải trước ngày kết thúc'); return; }
-        const diffDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
-        // Deselect preset buttons
-        document.querySelectorAll('.conv-date-btn').forEach(b => b.classList.remove('active'));
-        convDays = diffDays;
-        renderConversions(diffDays, startDate, endDate);
-      });
-    }
-
-    updateConvDateDisplay(28);
-  }
-
-  function updateConvDateDisplay(days, startDate, endDate) {
-    const display = document.getElementById('conv-date-display');
-    if (!display) return;
-    const fmt = (d) => `${d.getDate().toString().padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()}`;
-    if (startDate && endDate) {
-      display.textContent = `${fmt(startDate)} — ${fmt(endDate)}`;
-    } else {
-      const end = new Date();
-      const start = new Date();
-      start.setDate(start.getDate() - days);
-      display.textContent = `${fmt(start)} — ${fmt(end)}`;
-    }
-    // Update chart subtitle
-    const subtitle = document.getElementById('conv-chart-subtitle');
-    if (subtitle) subtitle.textContent = `Dữ liệu ${days} ngày gần nhất`;
-  }
-
-  function renderConversions(days = 28, customStart = null, customEnd = null) {
+  function renderConversions(days) {
+    if (!days) days = getDays();
     const data = DemoData.generateConversions(days);
     document.getElementById('conv-total').textContent = data.totalConversions.toLocaleString();
     document.getElementById('conv-rate').textContent = data.conversionRate + '%';
@@ -370,14 +366,12 @@ const App = (() => {
       `).join('');
     }
 
-    // Conversions chart
     Charts.createLineChart('conversions-chart',
       data.daily.map(d => d.date.slice(5)),
       [{ label: 'Conversions', data: data.daily.map(d => d.conversions), color: '#10b981' }]
     );
-
-    updateConvDateDisplay(days, customStart, customEnd);
   }
+
 
   // ---- Render Web Vitals ----
   function renderWebVitals() {

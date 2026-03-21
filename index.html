@@ -72,9 +72,19 @@
             <option value="site3">🛍️ shop.example.com</option>
           </select>
           <div class="date-range-picker">
-            <button class="date-btn" data-range="7d">7 ngày</button>
-            <button class="date-btn active" data-range="28d">28 ngày</button>
-            <button class="date-btn" data-range="3m">3 tháng</button>
+            <div class="date-presets">
+              <button class="date-btn" data-range="7d">7 ngày</button>
+              <button class="date-btn active" data-range="28d">28 ngày</button>
+              <button class="date-btn" data-range="3m">3 tháng</button>
+              <button class="date-btn" data-range="6m">6 tháng</button>
+            </div>
+            <div class="date-custom">
+              <input type="date" id="global-date-start" class="conv-date-input" title="Ngày bắt đầu">
+              <span class="conv-date-separator">→</span>
+              <input type="date" id="global-date-end" class="conv-date-input" title="Ngày kết thúc">
+              <button class="conv-date-apply" id="global-date-apply">Áp dụng</button>
+            </div>
+            <div class="conv-date-display" id="global-date-display">21/02 — 20/03</div>
           </div>
           <button class="theme-toggle" id="theme-toggle" title="Chuyển đổi giao diện">🌙</button>
           <button class="refresh-btn" id="refresh-btn"><span class="refresh-icon">🔄</span> Refresh</button>
@@ -166,23 +176,6 @@
 
         <!-- CONVERSIONS -->
         <div class="section" id="section-conversions">
-          <!-- Date Range Picker Bar -->
-          <div class="conv-date-bar">
-            <div class="conv-date-presets">
-              <button class="conv-date-btn" data-days="7">7 ngày</button>
-              <button class="conv-date-btn active" data-days="28">28 ngày</button>
-              <button class="conv-date-btn" data-days="90">3 tháng</button>
-              <button class="conv-date-btn" data-days="180">6 tháng</button>
-            </div>
-            <div class="conv-date-custom">
-              <span class="conv-date-label">📅 Tuỳ chọn:</span>
-              <input type="date" id="conv-date-start" class="conv-date-input">
-              <span class="conv-date-separator">→</span>
-              <input type="date" id="conv-date-end" class="conv-date-input">
-              <button class="conv-date-apply" id="conv-date-apply">Áp dụng</button>
-            </div>
-            <div class="conv-date-display" id="conv-date-display">21/02/2026 — 20/03/2026</div>
-          </div>
 
           <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
             <div class="kpi-card success"><div class="kpi-header"><span class="kpi-title">Tổng Chuyển Đổi</span><div class="kpi-icon">🎯</div></div><div class="kpi-value" id="conv-total">0</div><span class="kpi-change up">↑ +15%</span></div>

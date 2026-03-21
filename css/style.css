@@ -348,12 +348,24 @@ a:hover {
 .date-range-picker {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
+}
+
+.date-presets {
+  display: flex;
+  gap: 3px;
   background: var(--bg-card);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-md);
-  padding: 4px;
+  padding: 3px;
 }
+
+.date-custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 
 .date-btn {
   padding: 6px 14px;
